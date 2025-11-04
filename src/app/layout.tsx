@@ -4,6 +4,7 @@ import Sidebar from "./components/Sidebar";
 import { RouteLoadingProvider } from "./components/RouteLoader";
 import { EmployeesProvider } from "./components/EmployeesProvider";
 import Header from "./components/Header";
+import MainContainer from "./components/MainContainer";
 
 export const metadata: Metadata = {
   title: "Employee Management System",
@@ -17,17 +18,16 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-neutral-950 text-neutral-100 flex flex-col lg:flex-row min-h-screen">
+      <body className="bg-neutral-950 text-neutral-100 flex flex-col lg:flex-row min-h-screen overflow-x-hidden">
         <RouteLoadingProvider>
           <EmployeesProvider>
-            {/* Sidebar */}
+            {/* Sidebar (mobile top bar inside) */}
             <Sidebar />
 
             {/* Main content */}
-            <main className="flex-1">
-              <Header />
+            <MainContainer>
               <div className="mx-auto max-w-6xl">{children}</div>
-            </main>
+            </MainContainer>
           </EmployeesProvider>
         </RouteLoadingProvider>
       </body>

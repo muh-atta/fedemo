@@ -1,44 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useRouteLoading } from "../components/RouteLoader";
+import { useAuth } from "../hooks/useAuth";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
-  const { startLoading } = useRouteLoading();
+  const { register } = useAuth();
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Registration failed");
-      startLoading();
-      // router.push("/");
-    } catch (err: any) {
-      setError(err.message);
-    }
+    const res = await register(name, email, password);
+    if (!res.ok) setError(res.error || "Registration failed");
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-6">
+    <div className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-md bg-purple-900 border border-neutral-800 rounded-xl p-6 space-y-4"
+        className="w-full max-w-sm sm:max-w-md bg-purple-700 border border-neutral-800 rounded-xl p-5 sm:p-6 space-y-4"
       >
         <div className="text-center">
-          <h1 className="text-2xl font-semibold text-white">Create account</h1>
-          <p className="text-md font-bold text-neutral-400">Register to get started</p>
+          <h1 className="text-xl sm:text-2xl font-semibold text-white">
+            Create account
+          </h1>
+          <p className="text-sm md:text-md font-bold text-neutral-400">
+            Register to get started
+          </p>
         </div>
         {error && <div className="text-sm text-red-400">{error}</div>}
         <input
@@ -67,7 +58,7 @@ export default function RegisterPage() {
         >
           Create account
         </button>
-        <p className="text-sm text-white text-center">
+        <p className="text-xs sm:text-sm text-white text-center">
           Already have an account?{" "}
           <a href="/login" className="hover:underline">
             Login
