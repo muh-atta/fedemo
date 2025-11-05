@@ -9,21 +9,11 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const { login } = useAuth();
 
-  const onSubmit = async (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-
-    const result = await login(email, password);
-
-    if (!result.ok) {
-      setError(result.error || "Login failed");
-      return;
-    }
-    else {
-      localStorage.setItem("user", JSON.stringify(result.user));
-    }
+    localStorage.setItem("user", JSON.stringify(email));
 
     router.push("/");
   };
@@ -79,4 +69,4 @@ export default function Login() {
       </form>
     </div>
   );
-};
+}
