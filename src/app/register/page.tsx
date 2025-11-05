@@ -1,22 +1,25 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
-
-export const dynamic = "force-dynamic";
-
-function RegisterContent() {
+import { useRouter } from "next/navigation";
+export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { register } = useAuth();
+  const router = useRouter();
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     const res = await register(name, email, password);
-    if (!res.ok) setError(res.error || "Registration failed");
+    if (!res.ok) {
+      setError(res.error || "Registration failed");
+    } else {
+      router.push("/login");
+    }
   };
 
   return (
@@ -68,13 +71,5 @@ function RegisterContent() {
         </p>
       </form>
     </div>
-  );
-}
-
-export default function RegisterPage() {
-  return (
-    <Suspense fallback={null}>
-      <RegisterContent />
-    </Suspense>
   );
 }

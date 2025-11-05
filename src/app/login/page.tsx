@@ -1,21 +1,31 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
+import { useRouter } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-function LoginContent() {
+export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
   const { login } = useAuth();
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
     const result = await login(email, password);
-    if (!result.ok) setError(result.error || "Login failed");
+
+    if (!result.ok) {
+      setError(result.error || "Login failed");
+      return;
+    }
+    else {
+      localStorage.setItem("user", JSON.stringify(result.user));
+    }
+
+    router.push("/");
   };
 
   return (
@@ -32,27 +42,34 @@ function LoginContent() {
             Login to your account
           </p>
         </div>
+
         {error && <div className="text-sm text-red-400">{error}</div>}
+
         <input
           type="email"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-lg bg-white text-black placeholder-black border border-neutral-800 focus:outline-none focus:ring-2 focus:ring-neutral-700 focus:border-neutral-700 px-3 py-2"
+          className="w-full rounded-lg bg-white text-black placeholder-black border border-neutral-800 
+          focus:outline-none focus:ring-2 focus:ring-neutral-700 focus:border-neutral-700 px-3 py-2"
         />
+
         <input
           type="password"
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-lg bg-white text-black placeholder-black border border-neutral-800 focus:outline-none focus:ring-2 focus:ring-neutral-700 focus:border-neutral-700 px-3 py-2"
+          className="w-full rounded-lg bg-white text-black placeholder-black border border-neutral-800 
+          focus:outline-none focus:ring-2 focus:ring-neutral-700 focus:border-neutral-700 px-3 py-2"
         />
+
         <button
           type="submit"
           className="w-full bg-white text-black font-medium py-2.5 rounded-lg hover:bg-neutral-200 active:bg-neutral-300 transition"
         >
           Login
         </button>
+
         <p className="text-xs sm:text-sm text-white text-center">
           Don't have an account?{" "}
           <a href="/register" className="text-white hover:underline">
@@ -62,12 +79,4 @@ function LoginContent() {
       </form>
     </div>
   );
-}
-
-export default function LoginPage() {
-  return (
-    <Suspense fallback={null}>
-      <LoginContent />
-    </Suspense>
-  );
-}
+};

@@ -1,29 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addUser, getUserByEmail, User, users } from "@/app/lib/users";
+import { addUser, getUserByEmail } from "@/app/lib/users";
 
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  const { name, email, password } = body;
-  console.log("Registering user:", body);
+  try {
+
+  const { name, email, password } = await req.json();
   if (!name || !email || !password) {
-    return NextResponse.json(
-      { message: "All fields required" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "All fields required" }, { status: 400 });
   }
 
-  if (getUserByEmail(email)) {
-    return NextResponse.json(
-      { message: "Email already exists" },
-      { status: 400 }
-    );
+    const existing = await getUserByEmail(email);
+  if (existing) {
+    return NextResponse.json({ error: "User already exists" },
+      { status: 400 });
+    }
+    const user = await addUser(name, email, password);
+
+    const res = NextResponse.json({
+      ok: true,
+      user: { id: user.id, name: user.name, email: user.email },
+    });
+    return res;
+  } catch (err: any) {
+    console.log("Registration error:", err);
+    return NextResponse.json({ error: err?.message || "Registration failed" }, { status: 500 });
   }
-
-  const newUser: User = { id: Date.now().toString(), name, email, password };
-  addUser(newUser);
-
-  return NextResponse.json(
-    { message: "User registered successfully" },
-    { status: 200 }
-  );
 }

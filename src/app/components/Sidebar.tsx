@@ -24,6 +24,7 @@ export default function Sidebar() {
   async function handleLogout() {
     try {
       startLoading();
+      localStorage.removeItem("user");
       router.push("/login");
     } finally {
       setOpen(false);
